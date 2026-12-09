@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Install NeedForTerminal into the current user's Applications folder.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"

@@ -57,27 +57,22 @@ CAR_ART = ("...ddddddddd...", "..dwwwwwwwwwd..", ".dwwwwwwwwwwwd.", "rrrbbbbbbbb
            "rrbbbbbbbbbbbrr", "bbbbbbbbbbbbbbb", "kkbbbbbbbbbbbkk", ".kk.kkkkkkk.kk.")
 PLAYER_BODY = (255, 120, 0)
 
-
 def clamp(v, lo, hi):
     return max(lo, min(hi, v))
-
 
 def car_palette(body):
     return {"d": tuple(int(c * .45) for c in body), "w": (70,120,160), "r": (255,70,50),
             "b": body, "k": (20,20,22)}
 
-
 PLAYER_PAL = car_palette(PLAYER_BODY)
 RIVAL_PAL = car_palette((240,240,245))
 BIOME_PALS = [[car_palette(c) for c in b["cars"]] for b in BIOMES]
-
 
 def sky_color(u, stops):
     pos = clamp(u, 0., 1.) * (len(stops) - 1)
     i = min(int(pos), len(stops) - 2)
     f = pos - i
     return tuple(int(stops[i][k] + (stops[i+1][k] - stops[i][k]) * f) for k in range(3))
-
 
 class Game:
     def __init__(self, traffic=True, start=0, race=False):
@@ -168,7 +163,6 @@ class Game:
                 g=1-z; ec,ehw=self.ground_geom(g,pw); ex=ec+lane*ehw
                 if abs(ex-px)<(max(3,round(cw*(.25+.75*g)))+cw)/2: self.over=True; return
 
-
 def draw_sprite(frame,pw,ph,cx,bottom,width,height,palette,angle=0.):
     cosine,sine=math.cos(angle),math.sin(angle)
     sh,sw=len(CAR_ART),len(CAR_ART[0])
@@ -184,7 +178,6 @@ def draw_sprite(frame,pw,ph,cx,bottom,width,height,palette,angle=0.):
             x=round(cx+ox*cosine-oy*sine)
             ry=round(bottom-height/2+ox*sine+oy*cosine)
             if 0<=x<pw and 0<=ry<ph: frame[ry][x]=palette[ch]
-
 
 def frame_polygon(frame, points, color):
     """Fill a small polygon into the RGB framebuffer."""
@@ -203,7 +196,6 @@ def frame_polygon(frame, points, color):
             right = min(pw, int(intersections[i + 1]) + 1)
             for x in range(left, right):
                 frame[y][x] = color
-
 
 def frame_line(frame, start, end, color, thickness=1):
     """Draw a blocky line with Bresenham's algorithm."""
@@ -230,7 +222,6 @@ def frame_line(frame, start, end, color, thickness=1):
             error += dx
             y1 += sy
 
-
 def draw_cockpit(frame, game):
     """Overlay a simple pixel-art hood, dash, windshield frame and steering wheel."""
     ph, pw = len(frame), len(frame[0])
@@ -240,13 +231,11 @@ def draw_cockpit(frame, game):
     bright_orange = (255, 120, 0)
     glass_glint = (130, 205, 225)
 
-    # Windshield pillars frame the road without hiding the center view.
     frame_line(frame, (0, 0), (pw * .105, ph * .79), dark, max(2, pw // 55))
     frame_line(frame, (pw - 1, 0), (pw * .895, ph * .79), dark, max(2, pw // 55))
     frame_line(frame, (pw * .105, ph * .79), (0, ph * .86), trim, 2)
     frame_line(frame, (pw * .895, ph * .79), (pw - 1, ph * .86), trim, 2)
 
-    # Hood and dashboard.
     frame_polygon(frame, [(pw * .30, ph * .82), (pw * .70, ph * .82),
                           (pw * .84, ph * .91), (pw * .16, ph * .91)], orange)
     frame_polygon(frame, [(pw * .35, ph * .83), (pw * .65, ph * .83),
@@ -256,7 +245,6 @@ def draw_cockpit(frame, game):
                           (pw - 1, ph - 1), (0, ph - 1)], dark)
     frame_line(frame, (pw * .06, ph * .875), (pw * .94, ph * .875), trim, 2)
 
-    # Pixel steering wheel, with a little steering movement while turning.
     wheel_x = pw * .5 + (game.px * pw * .025)
     wheel_y = ph * .925
     radius = max(5, int(pw * .045))
@@ -271,7 +259,6 @@ def draw_cockpit(frame, game):
     frame_line(frame, (wheel_x, wheel_y), (wheel_x + radius * .75, wheel_y + radius * .45), wheel_color, 2)
     frame_line(frame, (wheel_x - radius, wheel_y), (wheel_x + radius, wheel_y), trim, 1)
     frame[clamp(int(wheel_y), 0, ph - 1)][clamp(int(wheel_x), 0, pw - 1)] = glass_glint
-
 
 def build_frame(game,pw=PW,ph=PH):
     biome=game.biome; horizon=int(ph*.22); hills=[]
@@ -308,15 +295,13 @@ def build_frame(game,pw=PW,ph=PH):
     draw_sprite(frame,pw,ph,game.player_cx(pw),ph-2,cw,ch,PLAYER_PAL,angle)
     return frame
 
-
 class NeedForTerminal:
     def __init__(self):
         self.root=tk.Tk(); self.root.title("NeedForTerminal")
         self.root.geometry(f"{WIDTH}x{HEIGHT}"); self.root.resizable(False,False); self.root.configure(bg="#080b15")
         self.canvas=tk.Canvas(self.root,width=WIDTH,height=HEIGHT,highlightthickness=0,bg="#080b15",cursor="crosshair")
         self.canvas.pack()
-        # Keep the source framebuffer tiny; Tk enlarges it with nearest-neighbour
-        # pixels so the art stays crisp without loading any image libraries.
+
         self.photo = tk.PhotoImage(width=PW, height=PH)
         self.display_photo = tk.PhotoImage(width=WIDTH, height=HEIGHT)
         self.root.tk.call(str(self.display_photo), "copy", str(self.photo), "-zoom", PIXEL, PIXEL)
@@ -381,8 +366,7 @@ class NeedForTerminal:
         elif elapsed>3: self.state="map"
 
     def upload_frame(self,frame):
-        # Upload one row at a time: PhotoImage.put parses a flat color list as
-        # one row, while nested Tcl lists are inconsistent across Tk versions.
+
         for y, row in enumerate(frame):
             colors = " ".join("#%02x%02x%02x" % rgb for rgb in row)
             self.photo.put("{" + colors + "}", to=(0, y))
@@ -466,7 +450,6 @@ class NeedForTerminal:
 
     def run(self): self.root.mainloop()
 
-
 if __name__=="__main__":
     NeedForTerminal().run()
 EOF
@@ -502,13 +485,12 @@ import time
 GAME_TITLE = "N E E D   F O R   T E R M I N A L"
 MIN_W, MIN_H = 50, 20
 PLAYER_W, PLAYER_H = 15, 8
-BLOCK = "\u2580"                  # upper half block: two pixels per cell
-BIOME_LENGTH = 800                # metres of track before the scenery moves on
-SPACING = 1.25                    # min gap between cars, as a multiple of car size
-RACE_LENGTH = 600                 # metres in a racing-mode sprint
-FPS = 30                          # target frame rate
+BLOCK = "\u2580"
+BIOME_LENGTH = 800
+SPACING = 1.25
+RACE_LENGTH = 600
+FPS = 30
 
-# Player car is orange, which no map uses for its road, rumble strips or grass.
 PLAYER_BODY = (255, 120, 0)
 HUD_FG, HUD_BG = (255, 220, 80), (25, 25, 35)
 
@@ -563,7 +545,6 @@ BIOMES = [
     },
 ]
 
-# ---------- car sprites ----------
 CAR_ART = [
     "...ddddddddd...",
     "..dwwwwwwwwwd..",
@@ -575,19 +556,16 @@ CAR_ART = [
     ".kk.kkkkkkk.kk.",
 ]
 
-
 def car_pal(body):
     dark = tuple(int(c * 0.45) for c in body)
     return {"d": dark, "w": (70, 120, 160), "r": (255, 70, 50),
             "b": body, "k": (20, 20, 22)}
-
 
 PLAYER_PAL = car_pal(PLAYER_BODY)
 RIVAL_BODY = (240, 240, 245)
 RIVAL_PAL = car_pal(RIVAL_BODY)
 BIOME_PALS = [[car_pal(c) for c in b["cars"]] for b in BIOMES]
 
-# ---------- half-block logo (pixel font, 5x5 glyphs + 1 blank row) ----------
 GLYPHS = {
     "N": ["#   #", "##  #", "# # #", "#  ##", "#   #"],
     "E": ["#####", "#    ", "#### ", "#    ", "#####"],
@@ -602,7 +580,6 @@ GLYPHS = {
     "L": ["#    ", "#    ", "#    ", "#    ", "#####"],
 }
 
-
 def logo_pixels(text):
     rows = [""] * 6
     for ch in text:
@@ -614,22 +591,18 @@ def logo_pixels(text):
                 rows[r] += glyph + " "
     return [row.rstrip() for row in rows]
 
-
-LOGO_PX = logo_pixels("NEED FOR") + ["", ""] + logo_pixels("TERMINAL")   # 14 pixel rows
+LOGO_PX = logo_pixels("NEED FOR") + ["", ""] + logo_pixels("TERMINAL")
 LOGO_PX_W = max(len(r) for r in LOGO_PX)
 
-# ---------- colour plumbing ----------
 BASIC8 = [(0, 0, 0), (205, 0, 0), (0, 205, 0), (205, 205, 0),
           (0, 0, 238), (205, 0, 205), (0, 205, 205), (229, 229, 229)]
 PAIRS = {}
-
 
 def term_color(rgb):
     if curses.COLORS >= 256:
         r, g, b = (round(c / 255 * 5) for c in rgb)
         return 16 + 36 * r + 6 * g + b
     return min(range(8), key=lambda i: sum((a - b) ** 2 for a, b in zip(BASIC8[i], rgb)))
-
 
 def attr_for(fg, bg):
     """Return a curses attribute for a foreground/background RGB pair.
@@ -641,7 +614,7 @@ def attr_for(fg, bg):
     pair = PAIRS.get(key)
     if pair is None:
         if len(PAIRS) + 1 >= curses.COLOR_PAIRS:
-            # Pool is full: reuse an existing pair with the same background.
+
             for (fi2, bi2), p2 in PAIRS.items():
                 if bi2 == bi:
                     return curses.color_pair(p2)
@@ -651,7 +624,6 @@ def attr_for(fg, bg):
         PAIRS[key] = pair
     return curses.color_pair(pair)
 
-
 def sky_color(u, stops):
     pos = u * (len(stops) - 1)
     i = min(int(pos), len(stops) - 2)
@@ -659,18 +631,14 @@ def sky_color(u, stops):
     a, b = stops[i], stops[i + 1]
     return tuple(int(a[k] + (b[k] - a[k]) * f) for k in range(3))
 
-
 def invert(rgb):
     return tuple(255 - c for c in rgb)
-
 
 def clamp(v, lo, hi):
     return max(lo, min(hi, v))
 
-
 def scale(g):
     return 0.25 + 0.75 * g
-
 
 def put(scr, y, x, text, attr, w, h):
     if y < 0 or y >= h or x < 0 or x >= w:
@@ -680,21 +648,17 @@ def put(scr, y, x, text, attr, w, h):
     except curses.error:
         pass
 
-
 def hud_bar(scr, text, w, h):
     put(scr, 0, 0, text.ljust(w - 1), attr_for(HUD_FG, HUD_BG), w, h)
-
 
 def small_terminal(scr, w, h):
     scr.erase()
     put(scr, 0, 0, f"Enlarge terminal: {w}x{h} (need {MIN_W}x{MIN_H}). Q quits.", 0, w, h)
     scr.refresh()
 
-
-# ---------- game state ----------
 class Game:
     def __init__(self, traffic=True, start=0):
-        self.start = start                # map the run begins on
+        self.start = start
         self.score = 0
         self.dodged = 0
         self.speed = 3
@@ -704,13 +668,13 @@ class Game:
         self.curve_target = 0.0
         self.px = 0.0
         self.traffic_mult = 1.0 if traffic else 0.0
-        self.enemies = []                 # [lane, z, palette_index]; z 1=horizon, 0=player
+        self.enemies = []
         self.over = False
         self.paused = False
-        # racing mode
+
         self.race = False
-        self.race_dist = 6.0              # rival starts a few metres ahead
-        self.rival_px = 0.35              # ...in a different lane
+        self.race_dist = 6.0
+        self.rival_px = 0.35
         self.rival_speed = 5.0
         self.race_over = False
         self.race_won = False
@@ -791,7 +755,7 @@ class Game:
                               - self.rival_px * 0.01 * dt, -0.7, 0.7)
         self.bump_cooldown = max(0.0, self.bump_cooldown - dt)
 
-        rel = self.race_dist - self.distance          # >0: rival ahead
+        rel = self.race_dist - self.distance
         if abs(rel) < 6.0:
             cen, hw = self.ground_geom(1.0, pw)
             rival_cx = cen + self.rival_px * hw
@@ -799,8 +763,8 @@ class Game:
                 if self.bump_cooldown <= 0.0:
                     self.speed = max(1, self.speed - 2)
                     self.rival_speed += 1.0
-                    self.bump_cooldown = 30.0   # ~1s at 30fps
-                # push the cars apart sideways
+                    self.bump_cooldown = 30.0
+
                 push = 0.03 * dt * (1 if self.px >= self.rival_px else -1)
                 self.px = clamp(self.px + push, -1.0, 1.0)
                 self.rival_px = clamp(self.rival_px - push, -0.8, 0.8)
@@ -827,8 +791,6 @@ class Game:
                     self.over = True
                     return
 
-
-# ---------- attract mode: an AI car driving behind the menus ----------
 class Attract:
     def __init__(self, start=0):
         self.start = start
@@ -851,8 +813,6 @@ class Attract:
         g.px = clamp(g.px + 0.02 * g.curve - 0.03 * g.px, -0.8, 0.8)
         g.step(w - 1, 2 * (h - 1))
 
-
-# ---------- rendering to a pixel framebuffer ----------
 def draw_sprite(fb, pw, PH, cx, bottom_y, w, h, art, pal):
     x0 = round(cx - w / 2)
     y0 = bottom_y - h + 1
@@ -868,7 +828,6 @@ def draw_sprite(fb, pw, PH, cx, bottom_y, w, h, art, pal):
             X = x0 + dx
             if 0 <= X < pw:
                 fb[Y][X] = pal[ch]
-
 
 def build_frame(game, pw, PH):
     L = game.biome
@@ -906,7 +865,7 @@ def build_frame(game, pw, PH):
         fb.append(row)
 
     if game.race:
-        rel = game.race_dist - game.distance          # >0: rival ahead
+        rel = game.race_dist - game.distance
         if abs(rel) < 40.0:
             g = clamp(1.0 - rel / 40.0, 0.15, 1.0)
             bottom = hz + int(g * (PH - 1 - hz))
@@ -929,7 +888,6 @@ def build_frame(game, pw, PH):
                 PLAYER_W, PLAYER_H, CAR_ART, PLAYER_PAL)
     return fb
 
-
 def draw_logo(fb, pw, PH, top_pixel):
     """Draw the logo by inverting the colour of each logo pixel against the scene."""
     x0 = max(0, (pw - LOGO_PX_W) // 2)
@@ -942,12 +900,10 @@ def draw_logo(fb, pw, PH, top_pixel):
             if ch == "#" and 0 <= X < pw:
                 fb[Y][X] = invert(fb[Y][X])
 
-
 def reset_pairs():
     """Forget all cached colour pairs. Called on map/mode transitions so the
     pair pool is not exhausted by accumulated palettes across maps."""
     PAIRS.clear()
-
 
 def draw_fb(scr, fb, w, h):
     """Paint the pixel framebuffer into the terminal, two pixels per cell."""
@@ -967,7 +923,6 @@ def draw_fb(scr, fb, w, h):
             put(scr, r + 1, x, text, attr, w, h)
             x = j
 
-
 def draw_scene(scr, attract, w, h, logo=False):
     scr.erase()
     fb = build_frame(attract.game, w - 1, 2 * (h - 1))
@@ -975,7 +930,6 @@ def draw_scene(scr, attract, w, h, logo=False):
         draw_logo(fb, w - 1, 2 * (h - 1), 0)
     draw_fb(scr, fb, w, h)
     return fb
-
 
 def label(scr, fb, y, text, fg, w, h, x=None):
     """Bold text drawn over the scene, using the pixel behind it as background."""
@@ -989,7 +943,6 @@ def label(scr, fb, y, text, fg, w, h, x=None):
         if 0 <= cx < w - 1 and ch != " ":
             put(scr, y, cx, ch, attr_for(fg, bot[cx]) | curses.A_BOLD, w, h)
 
-
 def cell(scr, fb, y, x, ch, fg, w, h):
     """One coloured character over the scene (used for memory blocks)."""
     if not (1 <= y < h and 0 <= x < w - 1):
@@ -997,10 +950,8 @@ def cell(scr, fb, y, x, ch, fg, w, h):
     bot = fb[2 * (y - 1) + 1]
     put(scr, y, x, ch, attr_for(fg, bot[x]) | curses.A_BOLD, w, h)
 
-
 def logo_fits(w, h):
     return w >= LOGO_PX_W + 4 and h >= 22
-
 
 def draw_game(scr, fb, game, w, h):
     scr.erase()
@@ -1037,18 +988,15 @@ def draw_game(scr, fb, game, w, h):
         label(scr, fb, top_line + k, text, (255, 255, 255), w, h)
     scr.refresh()
 
-
-# ---------- 1. loading: fill RAM chunks, then defragment them ----------
 MEM_ROWS, MEM_COLS = 4, 32
 MEM_COLORS = [(255, 120, 0), (40, 110, 235), (250, 210, 30),
               (60, 220, 90), (235, 80, 220), (80, 220, 240)]
 FILL_SECONDS, DEFRAG_SECONDS = 2.0, 2.0
 
-
 def loading_screen(scr):
     """Fill a RAM grid with chunks, then defragment it. Returns False on Q."""
     attract = Attract(0)
-    memory = [None] * (MEM_ROWS * MEM_COLS)   # None = free, else a colour index
+    memory = [None] * (MEM_ROWS * MEM_COLS)
     start = time.monotonic()
     total = FILL_SECONDS + DEFRAG_SECONDS
     while True:
@@ -1113,8 +1061,6 @@ def loading_screen(scr):
             return True
         time.sleep(0.03)
 
-
-# ---------- 2. map select (HUD) ----------
 def map_select(scr, sel):
     """Returns the chosen map index, or None to quit."""
     n = len(BIOMES)
@@ -1139,7 +1085,7 @@ def map_select(scr, sel):
             y = first + i * 2
             text = f"> {i + 1}. {B['name']} <" if i == sel else f"  {i + 1}. {B['name']}  "
             label(scr, fb, y, text, (255, 230, 60) if i == sel else (255, 255, 255), w, h)
-            # swatch: the map's sky, grass, road, rumble and car colours
+
             sx = max(0, (w - 40) // 2) + 40 - 12
             for k, col in enumerate([B["sky"][2], B["grass"][0], B["road"][0],
                                      B["rum"][0], B["cars"][0]]):
@@ -1162,8 +1108,6 @@ def map_select(scr, sel):
             return None
         time.sleep(0.03)
 
-
-# ---------- 3. mode select ----------
 def mode_select(scr, map_idx):
     """Returns 'traffic', 'empty', 'race', 'back', or None to quit."""
     options = [("START WITH TRAFFIC", "traffic"),
@@ -1214,8 +1158,6 @@ def mode_select(scr, map_idx):
             return None
         time.sleep(0.03)
 
-
-# ---------- 4. play ----------
 def play(scr, mode, map_idx):
     """Drive the track. mode is 'traffic', 'empty' or 'race'.
     Returns 'menu' (back to map select) or 'quit'."""
@@ -1239,7 +1181,6 @@ def play(scr, mode, map_idx):
             last = time.monotonic()
             continue
 
-        # drain every pending key so input never lags behind the frame rate
         while True:
             key = scr.getch()
             if key == -1:
@@ -1265,8 +1206,7 @@ def play(scr, mode, map_idx):
         now = time.monotonic()
         elapsed = now - last
         if not game.over and not game.paused and not game.race_over and elapsed > 0:
-            # dt is measured in units of the original per-frame step, so the
-            # speed curve feels the same but is frame-rate independent
+
             frame_dur = max(0.03, 0.14 - 0.01 * game.speed)
             dt = min(3.0, elapsed / frame_dur)
             game.step(w - 1, 2 * (h - 1), dt=dt)
@@ -1274,12 +1214,10 @@ def play(scr, mode, map_idx):
 
         fb = build_frame(game, w - 1, 2 * (h - 1))
         draw_game(scr, fb, game, w, h)
-        # cap the frame rate; sleep the remainder of the frame budget
+
         spent = time.monotonic() - now
         time.sleep(max(0.001, 1.0 / FPS - spent))
 
-
-# ---------- flow ----------
 def run(scr):
     curses.curs_set(0)
     scr.nodelay(True)
@@ -1287,41 +1225,38 @@ def run(scr):
     if curses.has_colors():
         curses.start_color()
 
-    if not loading_screen(scr):                       # 1. loading
+    if not loading_screen(scr):
         return
     map_idx = 0
     while True:
         reset_pairs()
-        chosen = map_select(scr, map_idx)              # 2. HUD: select map
+        chosen = map_select(scr, map_idx)
         if chosen is None:
             return
         map_idx = chosen
         while True:
             reset_pairs()
-            mode = mode_select(scr, map_idx)           # 3. select mode
+            mode = mode_select(scr, map_idx)
             if mode is None:
                 return
             if mode == "back":
                 break
-            if play(scr, mode, map_idx) == "quit":     # 4. play
+            if play(scr, mode, map_idx) == "quit":
                 return
-            break                                      # M from play -> map select
-
+            break
 
 def main():
     locale.setlocale(locale.LC_ALL, "")
     curses.wrapper(run)
-
 
 if __name__ == "__main__":
     main()
 EOF
 
 cat << EOF >> ~/.bashrc
-if ! grep -Fq '# NeedForTerminal commands' "$HOME/.bashrc" 2>/dev/null; then
+if ! grep -Fq 'needforterminal() {' "$HOME/.bashrc" 2>/dev/null; then
     cat <<'BASHRC' >> "$HOME/.bashrc"
 
-# NeedForTerminal commands
 nft() {
     python3 "$HOME/.needforterminal/resources/main.py" "$@"
 }

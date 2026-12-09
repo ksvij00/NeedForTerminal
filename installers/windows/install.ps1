@@ -1,6 +1,5 @@
 [CmdletBinding()]
 param(
-    # Also install the optional compatibility package required by the curses game.
     [switch] $InstallWindowsCurses
 )
 
@@ -18,7 +17,6 @@ foreach ($relativePath in @('bin\main.py', 'bin\Terminal\main.py', 'bin\UI\main.
     }
 }
 
-# Prefer the Python launcher, but also support a plain python.exe installation.
 $pythonCommand = $null
 $pythonArgs = @()
 $pythonPath = $null
@@ -55,7 +53,6 @@ Copy-Item (Join-Path $projectRoot 'bin\main.py') (Join-Path $appRoot 'main.py') 
 Copy-Item (Join-Path $projectRoot 'bin\Terminal') (Join-Path $appRoot 'Terminal') -Recurse -Force
 Copy-Item (Join-Path $projectRoot 'bin\UI') (Join-Path $appRoot 'UI') -Recurse -Force
 
-# Quote paths in the generated command files; %~dp0 anchors them to this installation.
 $pythonCommandForCmd = $pythonCommand.Replace('%', '%%')
 $pythonArgsForCmd = $pythonArgs -join ' '
 $terminalLauncher = @"
@@ -76,7 +73,6 @@ start "" "$pythonw" "%~dp0..\app\UI\main.py" %*
 $guiCommand = $guiCommand.Trim()
 Set-Content -Path (Join-Path $binDir 'needforterminal.cmd') -Value $guiCommand -Encoding ASCII
 
-# Add only this per-user command folder to PATH; the existing PATH is preserved.
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
 $pathEntries = @($userPath -split ';' | Where-Object { $_ })
 if (-not ($pathEntries | Where-Object { $_.TrimEnd('\') -ieq $binDir.TrimEnd('\') })) {
@@ -84,7 +80,6 @@ if (-not ($pathEntries | Where-Object { $_.TrimEnd('\') -ieq $binDir.TrimEnd('\'
     [Environment]::SetEnvironmentVariable('Path', $newUserPath, 'User')
 }
 
-# Create convenient per-user Start Menu shortcuts.
 New-Item -ItemType Directory -Path $startMenuDir -Force | Out-Null
 $wsh = New-Object -ComObject WScript.Shell
 $guiShortcut = $wsh.CreateShortcut((Join-Path $startMenuDir 'NeedForTerminal.lnk'))
