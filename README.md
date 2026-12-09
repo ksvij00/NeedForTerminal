@@ -1,77 +1,148 @@
-# NeedForTerminal
+<div align="center">
 
-NeedForTerminal is a retro pseudo-3D racing game written in Python. It includes a colorful terminal version and a Tkinter windowed version. Both render a scrolling road, changing scenery, cars, and arcade-style racing modes.
+# 🏁 NeedForTerminal
 
-## Features
+### A neon-soaked, pseudo-3D arcade racer — right in your terminal.
 
-- Four biomes: Coastal Highway, Desert Canyon, Night City, and Mountain Pass.
-- Traffic, empty-road, and 600-metre rival race modes.
-- Procedurally changing road curves and scenery.
-- Terminal rendering with colored half-block characters.
-- A separate pixel-art Tkinter interface.
-- No third-party dependencies on macOS and most Linux systems.
+**Dodge traffic. Chase the rival. Ride the road from coastlines to night city.**
 
-## Requirements
+[Play in your terminal](#quick-start) · [Install on macOS](#macos-installer) · [Install on Windows](#windows-installer) · [Controls](#controls)
 
-- Python 3.6 or later (Python 3.10+ recommended).
-- For the terminal game: a real terminal with `curses`, UTF-8, and ideally 256-color support. Use a terminal at least 50 columns wide and 20 rows high.
-- For the windowed UI: Python's Tkinter module. It is included with many Python distributions; some Linux distributions package it separately.
-- Windows: install curses support with `py -m pip install windows-curses` to use the terminal version.
+</div>
 
-## Run
+---
 
+NeedForTerminal is a small, dependency-light racing game written in Python. Pick a landscape, choose your drive, and weave down a scrolling road rendered in crisp terminal color or a standalone pixel-art window.
 
-## How to Play
+## ✨ At a glance
 
-### Menus
+- **Two ways to play:** a colorful `curses` terminal racer or a Tkinter windowed edition.
+- **Four changing landscapes:** Coastal Highway, Desert Canyon, Night City, and Mountain Pass.
+- **Three modes:** dodge traffic, cruise an empty road, or race an AI rival over 600 metres.
+- **Arcade details:** procedural curves, scrolling scenery, pixel cars, score and distance tracking, and a retro loading sequence.
+- **No third-party packages** for macOS or Linux. Windows terminal play needs the small `windows-curses` package; the windowed edition uses Tkinter.
 
-In the terminal game, use **W/S** or **Up/Down** to choose a map or mode and **Enter** to confirm. On the map screen, keys **1–4** select a map directly. Press **B** or **Esc** to go back from mode selection.
+## 🚀 Quick start
 
-The windowed UI uses the same menu flow and keyboard navigation.
+### Requirements
 
-### Driving
+- Python **3.8 or newer**.
+- For the terminal game: a real terminal with UTF-8 and `curses`; a window of at least **50 columns × 20 rows** is recommended.
+- For the windowed game: Python with **Tkinter** available.
 
-| Key | Action |
+### Run from a checkout
+
+```bash
+# Terminal edition (default)
+python3 bin/main.py
+
+# Windowed edition
+python3 bin/main.py ui
+```
+
+You can also start either edition directly:
+
+```bash
+python3 bin/Terminal/main.py
+python3 bin/UI/main.py
+```
+
+On Windows, use `py -3` in place of `python3`. The terminal edition requires `windows-curses`:
+
+```powershell
+py -3 -m pip install windows-curses
+py -3 bin\main.py
+```
+
+> **Tip:** `curses` needs an interactive terminal. If you're launching from an editor, use its integrated terminal rather than the output pane.
+
+## 📦 Installers
+
+The installers copy the game to your user account; administrator access is not required. Run them from a fresh clone or downloaded project folder.
+
+### macOS installer
+
+```bash
+bash installers/macos/install.sh
+```
+
+Installs the game under `~/Applications/NeedForTerminal` and creates two launchers there:
+
+- `NeedForTerminal.command` — graphical Tkinter edition
+- `NeedForTerminal-Terminal.command` — terminal edition
+
+The installer checks for Python 3.8+ and reports if Tkinter is missing. No packages are installed or downloaded.
+
+### Windows installer
+
+Open PowerShell in the project folder and run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\installers\windows\install.ps1
+```
+
+Installs under `%LOCALAPPDATA%\Programs\NeedForTerminal`, creates Start Menu shortcuts, and adds a per-user `needforterminal` command for the graphical game plus `needforterminal-terminal` for the console game. To enable the Windows terminal edition, install its optional curses compatibility package:
+
+```powershell
+py -3 -m pip install windows-curses
+```
+
+The installer does not install Python or any Python packages. Python 3.8+ must already be installed; Tkinter must be included for the graphical edition.
+
+## 🎮 Controls
+
+| Action | Keys |
 |---|---|
-| **A / D** or **Left / Right** | Steer |
-| **W / S** or **Up / Down** | Increase / decrease speed |
-| **P** | Pause or resume |
-| **R** or **Enter** | Retry after a crash or race result |
-| **M** | Return to map selection |
-| **Q** | Quit |
+| Choose a map or mode | **W / S** or **↑ / ↓**, then **Enter** |
+| Quick-select a map | **1–4** |
+| Steer | **A / D** or **← / →** |
+| Change speed | **W / S** or **↑ / ↓** |
+| Pause / resume | **P** |
+| Retry after a crash or race | **R** or **Enter** |
+| Return to map selection | **M** |
+| Go back in a menu | **B** or **Esc** |
+| Quit | **Q** |
 
-In racing mode, finish the 600 m sprint before the AI rival. Collisions with the rival cost speed.
+In racing mode, cross the 600 m finish line before the rival. A bump costs speed, so pick your line carefully.
 
-## Project Files
+## 🗺️ Landscapes & modes
 
-| File | Purpose |
+| Landscape | Feel |
 |---|---|
-| `main.py` | Small launcher for the terminal and Tkinter versions |
-| `terminal.py` | Curses-based terminal game |
-| `ui.py` | Tkinter pixel-art game window |
-| `neon_run2.py` | Combined terminal/windowed implementation with additional camera and FPS options |
-| `test_check.sh` | Shell script currently containing installation/launcher setup code; review before running |
+| Coastal Highway | Bright skies, rolling green, and a breezy cruise |
+| Desert Canyon | Warm sunset colors and winding canyon roads |
+| Night City | Neon rumble strips under a deep-purple sky |
+| Mountain Pass | Cool alpine scenery and the sharpest curves |
 
-The repository also contains `neon_run.py` references in some source comments; the current standalone UI file is `ui.py`.
+The scenery changes as you drive; a new landscape rolls in every 800 metres. Choose **Traffic**, **Empty Road**, or **Racing** from the mode menu.
 
-## Troubleshooting
+## 🧰 Project layout
 
-### `No module named curses`
+```text
+bin/
+├── main.py             # Launcher: terminal by default; pass `ui` for Tkinter
+├── Terminal/main.py    # Curses game
+└── UI/main.py          # Tkinter pixel-art game
+installers/
+├── linux/install.sh    # Linux installer
+├── macos/install.sh    # macOS user-level installer
+└── windows/install.ps1 # Windows user-level installer
+```
 
-On Windows, install `windows-curses`. On macOS/Linux, run the terminal version from a real terminal rather than an IDE output pane or notebook.
+## 🛠️ Troubleshooting
 
-### Tkinter is unavailable
+**`No module named curses` on Windows**
 
-Install the Tkinter package provided by your operating system or use a Python distribution that includes Tk. The terminal version does not require Tkinter.
+Install the compatibility package with `py -3 -m pip install windows-curses`, then reopen the terminal.
 
-### The terminal display is clipped or garbled
+**Tkinter is missing**
 
-Resize the terminal to at least 50×20, use a UTF-8 locale, and enable 256-color support if available. Terminal emulator support for Unicode half-block characters can affect the rendering.
+Install or select a Python distribution that includes Tk/Tkinter. The terminal edition does not need it.
 
-### The launcher cannot find a game file
+**The terminal is clipped or the colors look off**
 
-Run `main.py` from the project directory and keep `main.py`, `terminal.py`, and `ui.py` together. The launcher invokes the game files by their relative paths.
+Resize to at least 50×20, use a UTF-8 terminal, and enable 256-color support if available. Unicode half-block rendering varies by terminal emulator.
 
-## License
+## 📄 License
 
-No license file is currently included. Contact the project owner before redistributing the project if you need explicit reuse terms.
+No license file is currently included. Please contact the project owner for reuse and redistribution terms.
