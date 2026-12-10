@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏁 NeedForTerminal
+# NeedForTerminal
 
 ### A neon-soaked, pseudo-3D arcade racer — right in your terminal.
 
@@ -14,7 +14,7 @@
 
 NeedForTerminal is a small, dependency-light racing game written in Python. Pick a landscape, choose your drive, and weave down a scrolling road rendered in crisp terminal color or a standalone pixel-art window.
 
-## ✨ At a glance
+## At a glance
 
 - **Two ways to play:** a colorful `curses` terminal racer or a Tkinter windowed edition.
 - **Four changing landscapes:** Coastal Highway, Desert Canyon, Night City, and Mountain Pass.
@@ -22,7 +22,7 @@ NeedForTerminal is a small, dependency-light racing game written in Python. Pick
 - **Arcade details:** procedural curves, scrolling scenery, pixel cars, score and distance tracking, and a retro loading sequence.
 - **No third-party packages** for macOS or Linux. Windows terminal play needs the small `windows-curses` package; the windowed edition uses Tkinter.
 
-## 🚀 Quick start
+## Quick start
 
 ### Requirements
 
@@ -33,10 +33,7 @@ NeedForTerminal is a small, dependency-light racing game written in Python. Pick
 ### Run from a checkout
 
 ```bash
-# Terminal edition (default)
 python3 bin/main.py
-
-# Windowed edition
 python3 bin/main.py ui
 ```
 
@@ -56,7 +53,7 @@ py -3 bin\main.py
 
 > **Tip:** `curses` needs an interactive terminal. If you're launching from an editor, use its integrated terminal rather than the output pane.
 
-## 📦 Installers
+## Installers
 
 The installers copy the game to your user account; administrator access is not required. Run them from a fresh clone or downloaded project folder.
 
@@ -89,7 +86,7 @@ py -3 -m pip install windows-curses
 
 The installer does not install Python or any Python packages. Python 3.8+ must already be installed; Tkinter must be included for the graphical edition.
 
-## 🎮 Controls
+## Controls
 
 | Action | Keys |
 |---|---|
@@ -105,7 +102,7 @@ The installer does not install Python or any Python packages. Python 3.8+ must a
 
 In racing mode, cross the 600 m finish line before the rival. A bump costs speed, so pick your line carefully.
 
-## 🗺️ Landscapes & modes
+## Landscapes & modes
 
 | Landscape | Feel |
 |---|---|
@@ -116,20 +113,20 @@ In racing mode, cross the 600 m finish line before the rival. A bump costs speed
 
 The scenery changes as you drive; a new landscape rolls in every 800 metres. Choose **Traffic**, **Empty Road**, or **Racing** from the mode menu.
 
-## 🧰 Project layout
+## Project layout
 
 ```text
 bin/
-├── main.py             # Launcher: terminal by default; pass `ui` for Tkinter
-├── Terminal/main.py    # Curses game
-└── UI/main.py          # Tkinter pixel-art game
+├── main.py
+├── Terminal/main.py
+└── UI/main.py
 installers/
-├── linux/install.sh    # Linux installer
-├── macos/install.sh    # macOS user-level installer
-└── windows/install.ps1 # Windows user-level installer
+├── linux/install.sh
+├── macos/install.sh
+└── windows/install.ps1
 ```
 
-## 🛠️ Troubleshooting
+## Troubleshooting
 
 **`No module named curses` on Windows**
 
@@ -143,6 +140,6 @@ Install or select a Python distribution that includes Tk/Tkinter. The terminal e
 
 Resize to at least 50×20, use a UTF-8 terminal, and enable 256-color support if available. Unicode half-block rendering varies by terminal emulator.
 
-## 📄 License
+## License
 
 No license file is currently included. Please contact the project owner for reuse and redistribution terms.

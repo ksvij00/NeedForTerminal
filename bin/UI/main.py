@@ -32,27 +32,22 @@ CAR_ART = ("...ddddddddd...", "..dwwwwwwwwwd..", ".dwwwwwwwwwwwd.", "rrrbbbbbbbb
            "rrbbbbbbbbbbbrr", "bbbbbbbbbbbbbbb", "kkbbbbbbbbbbbkk", ".kk.kkkkkkk.kk.")
 PLAYER_BODY = (255, 120, 0)
 
-
 def clamp(v, lo, hi):
     return max(lo, min(hi, v))
-
 
 def car_palette(body):
     return {"d": tuple(int(c * .45) for c in body), "w": (70,120,160), "r": (255,70,50),
             "b": body, "k": (20,20,22)}
 
-
 PLAYER_PAL = car_palette(PLAYER_BODY)
 RIVAL_PAL = car_palette((240,240,245))
 BIOME_PALS = [[car_palette(c) for c in b["cars"]] for b in BIOMES]
-
 
 def sky_color(u, stops):
     pos = clamp(u, 0., 1.) * (len(stops) - 1)
     i = min(int(pos), len(stops) - 2)
     f = pos - i
     return tuple(int(stops[i][k] + (stops[i+1][k] - stops[i][k]) * f) for k in range(3))
-
 
 class Game:
     def __init__(self, traffic=True, start=0, race=False):
@@ -143,7 +138,6 @@ class Game:
                 g=1-z; ec,ehw=self.ground_geom(g,pw); ex=ec+lane*ehw
                 if abs(ex-px)<(max(3,round(cw*(.25+.75*g)))+cw)/2: self.over=True; return
 
-
 def draw_sprite(frame,pw,ph,cx,bottom,width,height,palette,angle=0.):
     cosine,sine=math.cos(angle),math.sin(angle)
     sh,sw=len(CAR_ART),len(CAR_ART[0])
@@ -159,7 +153,6 @@ def draw_sprite(frame,pw,ph,cx,bottom,width,height,palette,angle=0.):
             x=round(cx+ox*cosine-oy*sine)
             ry=round(bottom-height/2+ox*sine+oy*cosine)
             if 0<=x<pw and 0<=ry<ph: frame[ry][x]=palette[ch]
-
 
 def frame_polygon(frame, points, color):
     """Fill a small polygon into the RGB framebuffer."""
@@ -178,7 +171,6 @@ def frame_polygon(frame, points, color):
             right = min(pw, int(intersections[i + 1]) + 1)
             for x in range(left, right):
                 frame[y][x] = color
-
 
 def frame_line(frame, start, end, color, thickness=1):
     """Draw a blocky line with Bresenham's algorithm."""
@@ -205,7 +197,6 @@ def frame_line(frame, start, end, color, thickness=1):
             error += dx
             y1 += sy
 
-
 def draw_cockpit(frame, game):
     """Overlay a simple pixel-art hood, dash, windshield frame and steering wheel."""
     ph, pw = len(frame), len(frame[0])
@@ -215,13 +206,11 @@ def draw_cockpit(frame, game):
     bright_orange = (255, 120, 0)
     glass_glint = (130, 205, 225)
 
-    # Windshield pillars frame the road without hiding the center view.
     frame_line(frame, (0, 0), (pw * .105, ph * .79), dark, max(2, pw // 55))
     frame_line(frame, (pw - 1, 0), (pw * .895, ph * .79), dark, max(2, pw // 55))
     frame_line(frame, (pw * .105, ph * .79), (0, ph * .86), trim, 2)
     frame_line(frame, (pw * .895, ph * .79), (pw - 1, ph * .86), trim, 2)
 
-    # Hood and dashboard.
     frame_polygon(frame, [(pw * .30, ph * .82), (pw * .70, ph * .82),
                           (pw * .84, ph * .91), (pw * .16, ph * .91)], orange)
     frame_polygon(frame, [(pw * .35, ph * .83), (pw * .65, ph * .83),
@@ -231,7 +220,6 @@ def draw_cockpit(frame, game):
                           (pw - 1, ph - 1), (0, ph - 1)], dark)
     frame_line(frame, (pw * .06, ph * .875), (pw * .94, ph * .875), trim, 2)
 
-    # Pixel steering wheel, with a little steering movement while turning.
     wheel_x = pw * .5 + (game.px * pw * .025)
     wheel_y = ph * .925
     radius = max(5, int(pw * .045))
@@ -246,7 +234,6 @@ def draw_cockpit(frame, game):
     frame_line(frame, (wheel_x, wheel_y), (wheel_x + radius * .75, wheel_y + radius * .45), wheel_color, 2)
     frame_line(frame, (wheel_x - radius, wheel_y), (wheel_x + radius, wheel_y), trim, 1)
     frame[clamp(int(wheel_y), 0, ph - 1)][clamp(int(wheel_x), 0, pw - 1)] = glass_glint
-
 
 def build_frame(game,pw=PW,ph=PH):
     biome=game.biome; horizon=int(ph*.22); hills=[]
@@ -283,15 +270,13 @@ def build_frame(game,pw=PW,ph=PH):
     draw_sprite(frame,pw,ph,game.player_cx(pw),ph-2,cw,ch,PLAYER_PAL,angle)
     return frame
 
-
 class NeedForTerminal:
     def __init__(self):
         self.root=tk.Tk(); self.root.title("NeedForTerminal")
         self.root.geometry(f"{WIDTH}x{HEIGHT}"); self.root.resizable(False,False); self.root.configure(bg="#080b15")
         self.canvas=tk.Canvas(self.root,width=WIDTH,height=HEIGHT,highlightthickness=0,bg="#080b15",cursor="crosshair")
         self.canvas.pack()
-        # Keep the source framebuffer tiny; Tk enlarges it with nearest-neighbour
-        # pixels so the art stays crisp without loading any image libraries.
+
         self.photo = tk.PhotoImage(width=PW, height=PH)
         self.display_photo = tk.PhotoImage(width=WIDTH, height=HEIGHT)
         self.root.tk.call(str(self.display_photo), "copy", str(self.photo), "-zoom", PIXEL, PIXEL)
@@ -356,8 +341,7 @@ class NeedForTerminal:
         elif elapsed>3: self.state="map"
 
     def upload_frame(self,frame):
-        # Upload one row at a time: PhotoImage.put parses a flat color list as
-        # one row, while nested Tcl lists are inconsistent across Tk versions.
+
         for y, row in enumerate(frame):
             colors = " ".join("#%02x%02x%02x" % rgb for rgb in row)
             self.photo.put("{" + colors + "}", to=(0, y))
@@ -440,7 +424,6 @@ class NeedForTerminal:
         self.text(500,354,subtitle,12); self.text(500,396,prompt,10,"#c4d1df")
 
     def run(self): self.root.mainloop()
-
 
 if __name__=="__main__":
     NeedForTerminal().run()
